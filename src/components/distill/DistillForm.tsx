@@ -82,9 +82,10 @@ function italianDate() {
 interface DistillFormProps {
   user: User;
   jobs?: JobSummary[];
+  totalJobCount?: number;
 }
 
-export function DistillForm({ user, jobs = [] }: DistillFormProps) {
+export function DistillForm({ user, jobs = [], totalJobCount = 0 }: DistillFormProps) {
   const router = useRouter();
   const [topic, setTopic] = useState("");
   const [tone, setTone] = useState<ToneKey>("neutro");
@@ -496,6 +497,7 @@ export function DistillForm({ user, jobs = [] }: DistillFormProps) {
                 data-testid="history-list"
                 style={{ listStyle: "none", padding: 0, margin: 0 }}
               >
+
                 {jobList.map((job) => {
                   const label = getStatusLabel(job.status);
                   const date = new Date(job.createdAt).toLocaleDateString(
@@ -592,6 +594,24 @@ export function DistillForm({ user, jobs = [] }: DistillFormProps) {
                   );
                 })}
               </ul>
+            )}
+            {totalJobCount > 5 && (
+              <div style={{ marginTop: ".6rem", textAlign: "right" }}>
+                <a
+                  href="/archivio"
+                  data-testid="vedi-tutti-link"
+                  style={{
+                    fontFamily: "var(--font-deck, 'Arial Narrow', sans-serif)",
+                    fontSize: ".65rem",
+                    textTransform: "uppercase",
+                    letterSpacing: ".1em",
+                    color: "var(--ink)",
+                    textDecoration: "underline",
+                  }}
+                >
+                  Vedi tutti →
+                </a>
+              </div>
             )}
           </div>
         </div>

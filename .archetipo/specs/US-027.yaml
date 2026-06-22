@@ -1,0 +1,28 @@
+schema: archetipo/spec/v2
+code: US-027
+title: Limitare a 5 i distillati recenti nella sidebar della pagina Distill con link all'archivio
+epic:
+  code: EP-002
+  title: Richiesta Distillato
+priority: MEDIUM
+points: 1
+status: REVIEW
+body: |-
+  #### US-027: Limitare a 5 i distillati recenti nella sidebar della pagina Distill con link all'archivio
+
+  **Epic:** EP-002 | **Priorità:** MEDIUM | **Punti:** 1 | **Stato:** TODO
+  **Bloccato da:** -
+
+  **User Story**
+  In qualità di utente autenticato,
+  voglio vedere al massimo 5 distillati recenti nella sidebar della pagina di richiesta,
+  in modo da non essere sopraffatto da una lista lunga e poter raggiungere l'archivio completo con un click.
+
+  **Dimostrabile**
+  Dopo l'implementazione, un utente con più di 5 distillati vede esattamente 5 voci nella sidebar della pagina `/distill`; sotto la lista compare il link "Vedi tutti" che porta a `/archivio`.
+
+  **Criteri di Accettazione**
+  - [ ] La query Prisma in `src/app/distill/page.tsx` include `take: 5` così da caricare al massimo 5 job
+  - [ ] La sidebar mostra al massimo 5 voci, indipendentemente dal numero totale di job dell'utente
+  - [ ] Sotto la lista compare un link "Vedi tutti →" che naviga verso `/archivio`
+  - [ ] Se l'utente ha 5 o meno job, il link "Vedi tutti" non viene mostrato

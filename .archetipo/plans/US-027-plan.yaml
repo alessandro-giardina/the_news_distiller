@@ -1,0 +1,83 @@
+schema: archetipo/plan/v2
+spec_code: US-027
+body: |-
+  # US-027: Limitare a 5 i distillati recenti nella sidebar della pagina Distill con link all'archivio — Piano di Implementazione
+
+  **Generato da:** ARchetipo Planning Team
+  **Data:** 2026-06-22
+
+  ---
+
+  ## Spec
+
+  **Epic:** EP-002 — Richiesta Distillato
+  **Priorità:** MEDIUM | **Punti:** 1
+
+  **User Story**
+  In qualità di utente autenticato,
+  voglio vedere al massimo 5 distillati recenti nella sidebar della pagina di richiesta,
+  in modo da non essere sopraffatto da una lista lunga e poter raggiungere l'archivio completo con un click.
+
+  **Criteri di Accettazione**
+  - [ ] La query Prisma in `src/app/distill/page.tsx` include `take: 5` così da caricare al massimo 5 job
+  - [ ] La sidebar mostra al massimo 5 voci, indipendentemente dal numero totale di job dell'utente
+  - [ ] Sotto la lista compare un link "Vedi tutti →" che naviga verso `/archivio`
+  - [ ] Se l'utente ha 5 o meno job, il link "Vedi tutti" non viene mostrato
+
+  ---
+
+  ## Soluzione Tecnica
+
+  La modifica è circoscritta a due file: il server component `distill/page.tsx` e il client component `DistillForm.tsx`. La chiave del problema è che `take: 5` da solo non permette di sapere se esistono altri job oltre i 5 caricati — è necessario un conteggio separato. La soluzione esegue le due query in parallelo con `Promise.all` per non aggiungere latenza di rete, poi passa il conteggio totale come prop statica al form client.
+
+  **Punti chiave:**
+  - `distill/page.tsx`: sostituire la singola `findMany` con una `Promise.all([findMany({ take: 5, ... }), count({ where: { userId } })])` — due query parallele
+  - `DistillForm.tsx`: aggiungere `totalJobCount: number` all'interfaccia `DistillFormProps` e renderizzare il link `<a href="/archivio">Vedi tutti →</a>` sotto la lista solo se `totalJobCount > 5`
+  - Il `jobList` client-side (stato React) viene inizializzato con i 5 job — nessun impatto sulla logica di delete ottimistica già esistente
+  - Nessuna nuova route, nessun nuovo componente, nessuna modifica allo schema Prisma
+
+  ---
+
+  ## Strategia di Test
+
+  I test coprono il comportamento condizionale del link e il limite della lista. La suite Playwright esiste già in `tests/e2e/` con `playwright.config.ts`; il video recording è `off` per default — va abilitato a livello di test con l'opzione `video: 'on'` per produrre artefatti visivi.
+
+  - Test unitario/componente: verifica che con `jobs=[...5 items]` e `totalJobCount=6` il link venga renderizzato, e che con `totalJobCount=4` non compaia
+  - Test e2e: due scenari completi (utente con >5 job, utente con ≤5 job)
+
+  ### Test E2E — Simulazione Utente
+
+  **Framework:** Playwright (rilevato da `playwright.config.ts`)
+  **Video recording:** Abilitato per tutti gli scenari e2e di questa spec, salvati in `docs/test-results/US-027/`
+
+  | Scenario | Descrizione del flusso utente |
+  |---|---|
+  | Sidebar con 6 job | L'utente si autentica, naviga su `/distill`, verifica che la lista mostri esattamente 5 voci (`data-testid="history-item"`), verifica che il link "Vedi tutti" sia visibile e punti a `/archivio` |
+  | Sidebar con 3 job | L'utente si autentica, naviga su `/distill`, verifica che la lista mostri 3 voci, verifica che il link "Vedi tutti" non sia presente nel DOM |
+
+  ---
+
+  _Piano generato via ARchetipo Planning — 2026-06-22_
+tasks:
+  - id: TASK-01
+    title: Aggiungere take:5 e count parallelo in distill/page.tsx
+    description: 'Sostituire la singola findMany con Promise.all([findMany({ take: 5, orderBy, select, where }), count({ where: { userId } })]). Passare sia i job serializzati che totalJobCount come prop a DistillForm.'
+    type: Impl
+    status: DONE
+    ref: TASK-01
+  - id: TASK-02
+    title: Aggiornare DistillForm per mostrare link condizionale 'Vedi tutti →'
+    description: 'Aggiungere totalJobCount: number all''interfaccia DistillFormProps. Sotto la lista dei job nella sidebar, renderizzare il link <a href=''/archivio''>Vedi tutti →</a> solo se totalJobCount > 5, con stile coerente al design newspaper esistente.'
+    type: Impl
+    status: DONE
+    dependencies:
+      - TASK-01
+    ref: TASK-02
+  - id: TASK-03
+    title: Test e2e — verifica limite 5 e link condizionale
+    description: 'Scrivere due scenari Playwright in tests/e2e/: (1) utente con 6 job vede 5 history-item e il link ''Vedi tutti''; (2) utente con 3 job vede 3 history-item e nessun link. Abilitare video: ''on'' e outputDir ''docs/test-results/US-027/''.'
+    type: Test
+    status: DONE
+    dependencies:
+      - TASK-02
+    ref: TASK-03
