@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>US-028 — Mockup PDF Export</title>
+<style>
+  /* ── Page chrome ─────────────────────────────────────────── */
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600;700&family=Special+Elite&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper:     #FFFFFF;
+    --paper-bg:  #F4EAC8;
+    --ink:       #160E02;
+    --ink-mid:   #3D2E10;
+    --ink-faded: #7A6035;
+    --red:       #B80019;
+    --font-head: 'Playfair Display', 'Times New Roman', serif;
+    --font-deck: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body: 'Libre Baskerville', Georgia, serif;
+    --font-stamp:'Special Elite', 'Courier New', monospace;
+  }
+
+  body {
+    background: #D4C4A0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(0,0,0,.04) 24px),
+      repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(0,0,0,.03) 24px);
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+    gap: 2rem;
+  }
+
+  /* ── Annotation banner ───────────────────────────────────── */
+  .annotation-banner {
+    background: var(--ink);
+    color: #F4EAC8;
+    font-family: var(--font-stamp);
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    padding: .6rem 1.5rem;
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .annotation-banner .badge {
+    background: var(--red);
+    color: #fff;
+    font-size: .58rem;
+    padding: .15rem .5rem;
+    letter-spacing: .1em;
+  }
+
+  /* ── Web page: detail page with button ───────────────────── */
+  .web-preview {
+    background: var(--paper-bg);
+    width: 100%;
+    max-width: 800px;
+    box-shadow: 4px 4px 0 #7A6828, 8px 8px 0 rgba(0,0,0,.15);
+  }
+  .web-preview-label {
+    background: #3D2E10;
+    color: #F4EAC8;
+    font-family: var(--font-deck);
+    font-size: .6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    padding: .3rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+  }
+  .web-preview-label .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+
+  .web-content { padding: 1rem 1.2rem 1.5rem; }
+
+  .np-kicker {
+    font-family: var(--font-deck);
+    font-size: .65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: var(--red);
+    display: block;
+    margin-bottom: .2rem;
+  }
+  .np-mega {
+    font-family: var(--font-head);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    line-height: .95;
+    text-transform: uppercase;
+    letter-spacing: -.02em;
+    margin-bottom: .6rem;
+  }
+  .np-rule-double {
+    border-top: 4px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-top: 2px;
+    margin: .8rem 0;
+  }
+
+  .web-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 0;
+    border-bottom: 1px solid rgba(22,14,2,.2);
+    margin-bottom: 1rem;
+  }
+  .web-action-bar-meta {
+    font-family: var(--font-stamp);
+    font-size: .62rem;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .btn-export {
+    font-family: var(--font-deck);
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    padding: .45rem 1rem;
+    border: 2px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    text-decoration: none;
+    transition: background .12s, color .12s;
+  }
+  .btn-export:hover { background: var(--ink); color: #F4EAC8; }
+  .btn-export svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  .annotation-callout {
+    background: rgba(184,0,25,.08);
+    border: 1.5px dashed var(--red);
+    padding: .5rem .8rem;
+    margin-top: 1rem;
+    font-family: var(--font-stamp);
+    font-size: .62rem;
+    color: var(--red);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  /* ── Divider ─────────────────────────────────────────────── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 800px;
+    font-family: var(--font-stamp);
+    font-size: .6rem;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    letter-spacing: .15em;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ink-faded);
+    opacity: .4;
+  }
+
+  /* ── A4 PDF simulation ───────────────────────────────────── */
+  .pdf-page {
+    background: #fff;
+    width: 100%;
+    max-width: 800px;
+    min-height: 1130px; /* ~A4 ratio */
+    box-shadow:
+      0 0 0 1px rgba(22,14,2,.12),
+      4px 4px 12px rgba(0,0,0,.18),
+      8px 8px 0 #7A6828;
+    padding: 52px 60px 60px;
+    font-family: var(--font-body);
+    color: #1A1208;
+    position: relative;
+  }
+
+  /* PDF: page number */
+  .pdf-page-num {
+    position: absolute;
+    bottom: 28px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: var(--font-stamp);
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: #7A6035;
+  }
+
+  /* PDF: header */
+  .pdf-header {
+    text-align: center;
+    border-bottom: 4px solid #160E02;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .pdf-header-rule-top { height: 4px; background: #160E02; margin-bottom: 3px; }
+  .pdf-header-rule-thin { height: 1px; background: #160E02; margin-bottom: 10px; }
+  .pdf-header-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-stamp);
+    font-size: 7.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #3D2E10;
+    margin-bottom: 6px;
+  }
+  .pdf-title {
+    font-family: var(--font-head);
+    font-size: 40px;
+    font-weight: 900;
+    line-height: .9;
+    text-transform: uppercase;
+    letter-spacing: -.02em;
+    color: #160E02;
+    margin-bottom: 4px;
+  }
+  .pdf-title em { font-style: italic; color: #B80019; }
+  .pdf-tagline {
+    font-family: var(--font-deck);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: #3D2E10;
+    border-top: 1px solid #7A6035;
+    border-bottom: 1px solid #7A6035;
+    padding: 3px 0;
+    margin-top: 5px;
+  }
+
+  /* PDF: topic headline */
+  .pdf-topic-section { margin-bottom: 14px; }
+  .pdf-kicker {
+    font-family: var(--font-deck);
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: #B80019;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .pdf-headline {
+    font-family: var(--font-head);
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -.01em;
+    color: #160E02;
+    margin-bottom: 4px;
+  }
+  .pdf-meta-row {
+    font-family: var(--font-stamp);
+    font-size: 7.5px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #7A6035;
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
+  }
+
+  /* PDF: rules */
+  .pdf-rule-double {
+    border-top: 4px solid #160E02;
+    border-bottom: 1px solid #160E02;
+    padding-top: 2px;
+    margin: 12px 0;
+  }
+  .pdf-rule {
+    height: 1.5px;
+    background: #160E02;
+    margin: 10px 0;
+  }
+  .pdf-rule-thin {
+    height: 1px;
+    background: #160E02;
+    margin: 8px 0;
+    opacity: .5;
+  }
+
+  /* PDF: section label */
+  .pdf-section-label {
+    font-family: var(--font-deck);
+    font-size: 7.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    color: #7A6035;
+    margin-bottom: 5px;
+  }
+
+  /* PDF: body text */
+  .pdf-body {
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: #160E02;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .pdf-body-italic {
+    font-style: italic;
+    color: #3D2E10;
+  }
+
+  /* PDF: two-column positions */
+  .pdf-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-bottom: 12px;
+  }
+  .pdf-col {
+    padding: 8px 12px;
+    border-right: 1px solid #160E02;
+  }
+  .pdf-col:last-child { border-right: none; }
+  .pdf-pos-label {
+    font-family: var(--font-deck);
+    font-size: 7.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    background: #160E02;
+    color: #F4EAC8;
+    padding: 2px 6px;
+    display: inline-block;
+    margin-bottom: 5px;
+  }
+  .pdf-col:nth-child(2) .pdf-pos-label { background: #B80019; }
+  .pdf-col:nth-child(3) .pdf-pos-label { background: #3D2E10; }
+  .pdf-pos-headline {
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #160E02;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .pdf-pos-body {
+    font-family: var(--font-body);
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: #160E02;
+  }
+
+  /* PDF: sources */
+  .pdf-sources { margin-top: 10px; }
+  .pdf-source-item {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 8.5px;
+    align-items: baseline;
+  }
+  .pdf-source-num {
+    font-family: var(--font-deck);
+    font-size: 7px;
+    font-weight: 700;
+    color: #B80019;
+    min-width: 14px;
+  }
+  .pdf-source-url {
+    font-family: var(--font-stamp);
+    font-size: 8px;
+    color: #3D2E10;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  .pdf-source-title {
+    font-family: var(--font-body);
+    font-style: italic;
+    color: #160E02;
+    margin-right: 4px;
+  }
+
+  /* PDF: watermark annotation */
+  .pdf-annotation-note {
+    position: absolute;
+    top: 20px;
+    right: -4px;
+    background: #B80019;
+    color: #fff;
+    font-family: var(--font-stamp);
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 3px 8px;
+    transform: rotate(2deg);
+    box-shadow: 2px 2px 4px rgba(0,0,0,.2);
+  }
+
+  /* ── Caption ─────────────────────────────────────────────── */
+  .caption {
+    width: 100%;
+    max-width: 800px;
+    font-family: var(--font-stamp);
+    font-size: .6rem;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    text-align: center;
+    margin-top: -.8rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── ANNOTATION BANNER ─────────────────────────────────────── -->
+<div class="annotation-banner">
+  <span>US-028 — Mockup PDF Export · The News Distiller</span>
+  <span class="badge">Bozza visiva — non implementato</span>
+</div>
+
+<!-- ── WEB PAGE: bottone Esporta PDF ─────────────────────────── -->
+<div class="web-preview">
+  <div class="web-preview-label">
+    <span class="dot"></span>
+    <span>/distill/[id] — pagina di dettaglio distillato (stato: DONE)</span>
+  </div>
+  <div class="web-content">
+    <span class="np-kicker">Distillato — Analitico</span>
+    <div class="np-mega">Conflitto in<br>Medio Oriente</div>
+    <div class="np-rule-double"></div>
+
+    <div class="web-action-bar">
+      <div class="web-action-bar-meta">
+        Generato il 22 Giugno 2026 · 8 fonti analizzate
+      </div>
+      <!-- IL NUOVO BOTTONE -->
+      <a class="btn-export" href="#pdf-preview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="12" x2="12" y2="18"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+        Esporta PDF
+      </a>
+    </div>
+
+    <p style="font-family:'Libre Baskerville',Georgia,serif; font-size:.82rem; line-height:1.6; color:#3D2E10; font-style:italic;">
+      Il bottone «Esporta PDF» è visibile solo quando il job è in stato <strong style="font-style:normal; color:#160E02;">DONE</strong>.
+      Al clic, il browser avvia il download del file <code style="font-style:normal; font-family:'Courier New',monospace; font-size:.78rem; background:rgba(22,14,2,.06); padding:.05rem .25rem;">distillato-conflitto-medio-oriente.pdf</code>.
+    </p>
+
+    <div class="annotation-callout">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Bottone assente se job non è DONE — stesso controllo di ownership della pagina
+    </div>
+  </div>
+</div>
+
+<div class="section-divider">Il PDF scaricato</div>
+
+<!-- ── A4 PDF SIMULATION ──────────────────────────────────────── -->
+<div class="pdf-page" id="pdf-preview">
+  <div class="pdf-annotation-note">PDF Output</div>
+
+  <!-- PDF HEADER / TESTATA -->
+  <div class="pdf-header">
+    <div class="pdf-header-rule-top"></div>
+    <div class="pdf-header-rule-thin"></div>
+    <div class="pdf-header-meta">
+      <span>The News Distiller · Edizione Digitale</span>
+      <span>Lunedì, 22 Giugno 2026</span>
+      <span>Abbonato Registrato</span>
+    </div>
+    <div class="pdf-title">The <em>News</em> Distiller</div>
+    <div class="pdf-tagline">La verità in tutte le sue contraddizioni — ogni giorno, senza filtri</div>
+  </div>
+
+  <!-- TOPIC / HEADLINE -->
+  <div class="pdf-topic-section">
+    <span class="pdf-kicker">Distillato Analitico — Esportazione PDF</span>
+    <div class="pdf-headline">Conflitto in Medio Oriente:<br>Le posizioni a confronto</div>
+    <div class="pdf-meta-row">
+      <span>Argomento: Conflitto in Medio Oriente</span>
+      <span>|</span>
+      <span>Tono: Analitico</span>
+      <span>|</span>
+      <span>Generato: 22 Giugno 2026</span>
+    </div>
+  </div>
+
+  <div class="pdf-rule-double"></div>
+
+  <!-- SINTESI -->
+  <div style="margin-bottom: 14px;">
+    <div class="pdf-section-label">Sintesi</div>
+    <p class="pdf-body">
+      Il conflitto in Medio Oriente continua a polarizzare l'opinione pubblica internazionale, con posizioni divergenti
+      tra le principali potenze regionali e globali. Le analisi delle ultime 48 ore mostrano un'escalation diplomatica
+      che si affianca alle operazioni militari in corso, con tentativi di mediazione da parte di Qatar e Turchia.
+      Le fonti occidentali enfatizzano il diritto alla difesa, mentre quelle arabe sottolineano il costo umanitario
+      delle operazioni. L'ONU ha convocato una sessione d'emergenza per mercoledì prossimo.
+    </p>
+  </div>
+
+  <div class="pdf-rule"></div>
+
+  <!-- POSIZIONI -->
+  <div style="margin-bottom: 4px;">
+    <div class="pdf-section-label">Posizioni a confronto</div>
+  </div>
+  <div class="pdf-col-grid">
+    <div class="pdf-col">
+      <span class="pdf-pos-label">Posizione A</span>
+      <div class="pdf-pos-headline">Diritto alla difesa e sicurezza regionale</div>
+      <p class="pdf-pos-body">
+        Israele e i suoi alleati occidentali sostengono che le operazioni militari rispondano
+        a minacce concrete alla sicurezza. Le forze di difesa puntano alla neutralizzazione
+        delle infrastrutture belliche di Hamas e Hezbollah, con l'obiettivo dichiarato di
+        garantire una pace duratura nella regione.
+      </p>
+    </div>
+    <div class="pdf-col">
+      <span class="pdf-pos-label">Posizione B</span>
+      <div class="pdf-pos-headline">Crisi umanitaria e violazione del diritto internazionale</div>
+      <p class="pdf-pos-body">
+        I paesi arabi e le ONG internazionali denunciano un'insostenibile crisi umanitaria.
+        Il bilancio delle vittime civili e il blocco degli aiuti alimentari vengono qualificati
+        come violazioni del diritto internazionale, con richieste urgenti di cessate il fuoco
+        immediato e accesso degli osservatori ONU.
+      </p>
+    </div>
+  </div>
+
+  <div class="pdf-rule-thin"></div>
+
+  <!-- SECONDA POSIZIONE TRASVERSALE -->
+  <div style="padding: 6px 0 10px;">
+    <span class="pdf-pos-label" style="background:#3D2E10;">Posizione C</span>
+    <div style="margin-top:4px;">
+      <div class="pdf-pos-headline" style="font-size:11px;">Mediazione e soluzione diplomatica a due stati</div>
+      <p class="pdf-pos-body" style="font-size:9px;">
+        Qatar, Turchia e alcuni paesi europei spingono per una soluzione negoziata.
+        I mediatori propongono corridoi umanitari permanenti come primo passo verso una
+        de-escalation. La posizione riconosce legittime le preoccupazioni di sicurezza
+        israeliane, ma insiste sulla necessità di una risposta proporzionata e del rispetto
+        del diritto internazionale umanitario.
+      </p>
+    </div>
+  </div>
+
+  <div class="pdf-rule"></div>
+
+  <!-- FONTI -->
+  <div class="pdf-sources">
+    <div class="pdf-section-label">Fonti analizzate</div>
+    <div class="pdf-source-item">
+      <span class="pdf-source-num">1.</span>
+      <span><span class="pdf-source-title">Al Jazeera English — Gaza crisis: Live updates</span>
+      <span class="pdf-source-url">https://www.aljazeera.com/news/liveblog/2024/10/7/israel-hamas-war-live</span></span>
+    </div>
+    <div class="pdf-source-item">
+      <span class="pdf-source-num">2.</span>
+      <span><span class="pdf-source-title">The Guardian — Israel-Gaza conflict: latest</span>
+      <span class="pdf-source-url">https://www.theguardian.com/world/israel-hamas-war</span></span>
+    </div>
+    <div class="pdf-source-item">
+      <span class="pdf-source-num">3.</span>
+      <span><span class="pdf-source-title">Reuters — Middle East crisis briefing</span>
+      <span class="pdf-source-url">https://www.reuters.com/world/middle-east/</span></span>
+    </div>
+    <div class="pdf-source-item">
+      <span class="pdf-source-num">4.</span>
+      <span><span class="pdf-source-title">Corriere della Sera — Conflitto Medio Oriente</span>
+      <span class="pdf-source-url">https://www.corriere.it/esteri/medio-oriente/</span></span>
+    </div>
+    <div class="pdf-source-item">
+      <span class="pdf-source-num">5.</span>
+      <span><span class="pdf-source-title">UN News — Secretary-General statement on Gaza</span>
+      <span class="pdf-source-url">https://news.un.org/en/focus/middle-east</span></span>
+    </div>
+  </div>
+
+  <!-- PAGE FOOTER IN PDF -->
+  <div style="border-top: 3px solid #160E02; margin-top: 28px; padding-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+    <span style="font-family:'Special Elite','Courier New',monospace; font-size:7.5px; text-transform:uppercase; letter-spacing:.1em; color:#7A6035;">
+      © 1974 The News Distiller
+    </span>
+    <span style="font-family:'Special Elite','Courier New',monospace; font-size:7.5px; text-transform:uppercase; letter-spacing:.08em; color:#7A6035;">
+      Il Distillatore è una macchina — tu sei il giudice
+    </span>
+    <span style="font-family:'Special Elite','Courier New',monospace; font-size:7.5px; text-transform:uppercase; letter-spacing:.1em; color:#7A6035;">
+      Milano, Italia
+    </span>
+  </div>
+
+  <div class="pdf-page-num">Pagina 1 di 1 · The News Distiller · Distillato del 22 Giugno 2026</div>
+</div>
+
+<div class="caption">
+  Simulazione fedele del layout PDF · Generato con @react-pdf/renderer server-side · Font serif, filetti, kicker e gerarchia tipografica
+</div>
+
+</body>
+</html>
