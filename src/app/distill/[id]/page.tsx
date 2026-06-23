@@ -59,11 +59,74 @@ export default async function DistillJobPage({ params }: Props) {
       <PageShell displayName={displayName} />
       <div className="np-content">
         {job.status === "DONE" ? (
-          <DistillResultView
-            result={job.result as unknown as DistillResult}
-            topic={job.topic}
-            tone={job.tone}
-          />
+          <>
+            <div
+              data-testid="pdf-action-bar"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingBottom: ".8rem",
+                borderBottom: "1px solid rgba(22,14,2,.2)",
+                marginBottom: "1rem",
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "var(--font-stamp, 'Courier New', monospace)",
+                  fontSize: ".62rem",
+                  color: "var(--ink-faded, #7A6035)",
+                  textTransform: "uppercase",
+                  letterSpacing: ".08em",
+                }}
+              >
+                Distillato completato
+              </span>
+              <a
+                data-testid="pdf-export-btn"
+                href={`/api/distill/${job.id}/pdf`}
+                download
+                style={{
+                  fontFamily: "var(--font-deck, 'Arial Narrow', sans-serif)",
+                  fontSize: ".72rem",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: ".14em",
+                  padding: ".45rem 1rem",
+                  border: "2px solid var(--ink, #160E02)",
+                  background: "transparent",
+                  color: "var(--ink, #160E02)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: ".45rem",
+                  textDecoration: "none",
+                }}
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ flexShrink: 0 }}
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="12" x2="12" y2="18" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+                Esporta PDF
+              </a>
+            </div>
+            <DistillResultView
+              result={job.result as unknown as DistillResult}
+              topic={job.topic}
+              tone={job.tone}
+            />
+          </>
         ) : (
           <>
             <JobStatusView job={{ ...job, result: job.result }} displayName={displayName} />
