@@ -1,0 +1,30 @@
+schema: archetipo/spec/v2
+code: US-028
+title: Esportare il distillato in PDF stilizzato dalla pagina di dettaglio
+epic:
+  code: EP-004
+  title: Notifica e Consultazione
+priority: MEDIUM
+points: 5
+status: REVIEW
+body: |-
+  #### US-028: Esportare il distillato in PDF stilizzato dalla pagina di dettaglio
+
+  **Epic:** EP-004 | **Priorità:** MEDIUM | **Punti:** 5 | **Stato:** TODO
+  **Bloccato da:** -
+
+  **User Story**
+  In qualità di lettore autenticato,
+  voglio poter esportare un distillato in PDF dalla sua pagina di dettaglio,
+  in modo da conservarlo, condividerlo o leggerlo offline mantenendo l'identità visiva di The News Distiller.
+
+  **Dimostrabile**
+  Dopo l'implementazione, l'utente apre la pagina di dettaglio di un distillato completato, clicca il bottone "Esporta PDF", e il browser scarica un file `.pdf` che riproduce la testata, la sintesi, le posizioni e le fonti con lo stile tipografico e gli elementi grafici di The News Distiller (testate, filetti, serif, kicker).
+
+  **Criteri di Accettazione**
+  - [ ] Nella pagina `/distill/[id]` è presente un bottone "Esporta PDF" visibile solo se il job è in stato `DONE`
+  - [ ] Il bottone chiama una route `GET /api/distill/[id]/pdf` che restituisce un file `application/pdf`
+  - [ ] La route è protetta: solo il proprietario del job può scaricare il PDF (stesso controllo di `/distill/[id]`)
+  - [ ] Il PDF include: testata con il nome "The News Distiller", topic del distillato, data di generazione, sintesi completa, sezione posizioni, sezione fonti con URL
+  - [ ] Il layout applica lo stile tipografico della web app: font serif, filetti orizzontali, kicker, gerarchia titolo/deck/corpo
+  - [ ] La generazione avviene server-side tramite `@react-pdf/renderer` senza dipendenze da browser o Playwright

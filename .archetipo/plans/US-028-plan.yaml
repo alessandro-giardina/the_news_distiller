@@ -1,0 +1,183 @@
+schema: archetipo/plan/v2
+spec_code: US-028
+body: |-
+  ## Soluzione Tecnica
+
+  ### Approccio
+
+  Generazione server-side del PDF tramite `@react-pdf/renderer`. Una route handler Next.js App Router (`GET /api/distill/[id]/pdf`) verifica l'ownership, costruisce il documento PDF come componente React e restituisce il file binario come `Response` con `Content-Type: application/pdf`.
+
+  Il bottone "Esporta PDF" viene aggiunto alla pagina `/distill/[id]` come elemento visibile solo quando `job.status === 'DONE'`.
+
+  ### Layer API — Route Handler
+
+  **File:** `src/app/api/distill/[id]/pdf/route.ts`
+
+  ```ts
+  import { getCurrentUser } from '@/lib/auth';
+  import { prisma } from '@/lib/prisma';
+  import { renderToStream } from '@react-pdf/renderer';
+  import { DistillPDFDocument } from '@/components/pdf/DistillPDFDocument';
+
+  export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+    const user = await getCurrentUser();
+    if (!user) return new Response(null, { status: 404 });
+
+    const { id } = await params;
+    const job = await prisma.distillJob.findUnique({ where: { id }, include: { sources: true } });
+
+    if (!job || job.userId !== user.id) return new Response(null, { status: 404 });
+    if (job.status !== 'DONE') return new Response(null, { status: 404 });
+
+    const stream = await renderToStream(
+      <DistillPDFDocument result={job.result} topic={job.topic} tone={job.tone} generatedAt={job.updatedAt} />
+    );
+
+    const slug = job.topic.toLowerCase().replace(/\s+/g, '-').slice(0, 50);
+    return new Response(stream as unknown as ReadableStream, {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="distillato-${slug}.pdf"`,
+      },
+    });
+  }
+  ```
+
+  ### Layer PDF Components
+
+  **Directory:** `src/components/pdf/`
+
+  **`DistillPDFDocument.tsx`** — documento principale con `Document` + `Page` + sezioni:
+  - `PDFHeader` — testata con "The News Distiller", data, meta-row
+  - `PDFTopicSection` — kicker + headline topic + tono + data generazione
+  - `PDFSynthesisSection` — sezione Sintesi
+  - `PDFPositionsSection` — posizioni in griglia 2 colonne
+  - `PDFSourcesSection` — elenco fonti numerate con URL
+  - `PDFFooter` — copyright, tagline, città
+
+  **Stile:** `StyleSheet.create({...})` di `@react-pdf/renderer` — nessuna classe CSS web. I token di colore (`#F4EAC8`, `#160E02`, `#B80019`) sono costanti condivise. Font: serif standard o font embedded via `Font.register()` con Google Fonts URL.
+
+  ### Layer UI — Bottone
+
+  **File:** `src/app/distill/[id]/page.tsx`
+
+  Nella sezione `job.status === 'DONE'`, aggiungere sopra (o accanto a) `DistillResultView` un link/bottone:
+
+  ```tsx
+  {job.status === 'DONE' && (
+    <div className="np-action-bar">
+      <a href={`/api/distill/${job.id}/pdf`} className="np-btn-outline" download>
+        ↓ Esporta PDF
+      </a>
+    </div>
+  )}
+  ```
+
+  Il bottone usa la classe `np-btn-outline` esistente in `globals.css` per coerenza visiva.
+
+  ### Note implementative
+
+  - `@react-pdf/renderer` usa JSX ma con elementi propri (`View`, `Text`, `Page`, `Document`) — NON elementi HTML
+  - Il rendering server-side richiede `'use server'` o route handler (non client component)
+  - Per font embedded: usare `Font.register({ family: 'Georgia', src: 'https://...' })` oppure fallback su Helvetica (font built-in di PDF)
+  - Il peso del bundle non è impattato lato client (server-only)
+  - `renderToStream` restituisce un Node.js Readable stream — convertire a Web ReadableStream per Next.js App Router
+
+  ## Mockup Visivo
+
+  Mockup disponibile in `docs/mockups/US-028/pdf-export-mockup.html`.
+  Mostra: (1) il bottone "Esporta PDF" nella pagina di dettaglio, (2) la simulazione fedele del layout PDF A4 con testata, topic, sintesi, posizioni a colonne, fonti numerate e footer.
+
+  ## Strategia di Test
+
+  ### Unit tests (Jest / Vitest)
+
+  **File:** `src/app/api/distill/[id]/pdf/route.test.ts`
+
+  - `GET` con job DONE e owner → 200, `Content-Type: application/pdf`
+  - `GET` con job non trovato → 404
+  - `GET` con job di altro utente → 404
+  - `GET` con job non DONE (PENDING, RUNNING, FAILED) → 404
+  - `GET` senza sessione → 404
+
+  Mock di `getCurrentUser`, `prisma.distillJob.findUnique`, `renderToStream`.
+
+  ### E2E tests (Playwright)
+
+  **File:** `tests/e2e/distill-pdf-export.spec.ts`
+
+  **Scenario:** Utente autenticato sulla pagina di dettaglio di un job DONE clicca "Esporta PDF" e il browser avvia il download del file PDF.
+
+  ```ts
+  test('export PDF from distill detail page', async ({ page, context }) => {
+    // seed: job DONE nel DB
+    // login utente
+    await page.goto('/distill/[test-job-id]');
+    await expect(page.getByRole('link', { name: /esporta pdf/i })).toBeVisible();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('link', { name: /esporta pdf/i }).click();
+    const download = await downloadPromise;
+
+    expect(download.suggestedFilename()).toMatch(/distillato-.*\.pdf/);
+  });
+  ```
+
+  Video recording abilitato in `playwright.config.ts` (`video: 'on'`), output in `docs/test-results/US-028/`.
+
+  **Scenario negativo:** bottone assente su job non DONE.
+
+  ```ts
+  test('PDF button hidden when job not DONE', async ({ page }) => {
+    // seed: job PENDING
+    await page.goto('/distill/[pending-job-id]');
+    await expect(page.getByRole('link', { name: /esporta pdf/i })).not.toBeVisible();
+  });
+  ```
+tasks:
+  - id: TASK-01
+    title: Installare dipendenza @react-pdf/renderer
+    description: 'Aggiungere `@react-pdf/renderer` alle dipendenze del progetto: `npm install @react-pdf/renderer`. Verificare compatibilità con Next.js 15 App Router e server components. Aggiungere eventualmente `@types/react-pdf` se necessario.'
+    type: Impl
+    status: DONE
+    ref: TASK-01
+  - id: TASK-02
+    title: Creare i componenti PDF in src/components/pdf/
+    description: 'Creare `src/components/pdf/DistillPDFDocument.tsx` con `Document`, `Page` e sotto-componenti: `PDFHeader` (testata con logo, data), `PDFTopicSection` (kicker + headline + meta), `PDFSynthesisSection`, `PDFPositionsSection` (2 colonne), `PDFSourcesSection` (fonti numerate con URL), `PDFFooter`. Usare `StyleSheet.create` con i token colore del design system (#160E02, #F4EAC8, #B80019). Nessuna className CSS — solo stili inline via StyleSheet.'
+    type: Impl
+    status: DONE
+    dependencies:
+      - TASK-01
+    ref: TASK-02
+  - id: TASK-03
+    title: Creare route handler GET /api/distill/[id]/pdf
+    description: 'Creare `src/app/api/distill/[id]/pdf/route.ts`. Verificare sessione con `getCurrentUser()`, caricare il job con `prisma.distillJob.findUnique`, controllare ownership e status=DONE (altrimenti 404). Chiamare `renderToStream(<DistillPDFDocument .../>)` e restituire `Response` con header `Content-Type: application/pdf` e `Content-Disposition: attachment; filename=distillato-[slug].pdf`. Convertire Node.js Readable stream in Web ReadableStream.'
+    type: Impl
+    status: DONE
+    dependencies:
+      - TASK-02
+    ref: TASK-03
+  - id: TASK-04
+    title: Aggiungere bottone Esporta PDF alla pagina di dettaglio
+    description: In `src/app/distill/[id]/page.tsx`, aggiungere un link `<a href={'/api/distill/'+job.id+'/pdf'} download>` visibile solo quando `job.status === 'DONE'`. Usare classe `np-btn-outline` esistente con icona PDF. Posizionare nella action bar sopra il contenuto del distillato. Testare visivamente contro il mockup in `docs/mockups/US-028/pdf-export-mockup.html`.
+    type: Impl
+    status: DONE
+    dependencies:
+      - TASK-03
+    ref: TASK-04
+  - id: TASK-05
+    title: Unit test per la route /api/distill/[id]/pdf
+    description: 'Creare `src/app/api/distill/[id]/pdf/route.test.ts`. Testare: (1) 200 + application/pdf per job DONE e owner corretto; (2) 404 per job non trovato; (3) 404 per job di altro utente; (4) 404 per job non DONE (PENDING, RUNNING, FAILED); (5) 404 senza sessione. Mock di `getCurrentUser`, `prisma.distillJob.findUnique`, `renderToStream`.'
+    type: Test
+    status: DONE
+    dependencies:
+      - TASK-03
+    ref: TASK-05
+  - id: TASK-06
+    title: E2E test Playwright per il download del PDF
+    description: 'Creare `tests/e2e/distill-pdf-export.spec.ts`. Scenario positivo: utente autenticato su pagina di distillato DONE clicca Esporta PDF, verificare evento download e filename corretto. Scenario negativo: bottone assente su job non DONE. Abilitare video recording (output in `docs/test-results/US-028/`). Verificare che `playwright.config.ts` abbia `video: ''on''` o aggiungerlo se assente.'
+    type: Test
+    status: DONE
+    dependencies:
+      - TASK-04
+    ref: TASK-06
