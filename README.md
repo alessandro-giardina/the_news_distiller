@@ -1,6 +1,6 @@
 # The News Distiller
 
-The News Distiller è un'applicazione web che trasforma qualsiasi argomento di attualità in una
+The News Distiller è un'applicazione web che trasforma un argomento di attualità in una
 sintesi strutturata e tonalmente coerente. Inserisci un topic, scegli il tono di lettura e
 lascia che il sistema raccolga gli articoli, li analizzi con AI e restituisca un digest con
 riepilogo, punti di vista distinti e fonti citate.
@@ -17,7 +17,7 @@ riepilogo, punti di vista distinti e fonti citate.
   il tuo digest è pronto.
 - **Archivio storico** — Consulta e gestisci tutte le distillazioni precedenti con tracciamento
   dello stato (in coda, in elaborazione, completato, fallito).
-- **Argomento del giorno** — Il sistema suggerisce automaticamente un topic di tendenza per
+- **Argomento del giorno** — Il sistema può suggerire automaticamente un topic di tendenza per
   ispirare la prossima ricerca.
 - **Configurazione backend AI** — Possibilità di alternare tra Anthropic API e Claude CLI in
   base all'ambiente di esecuzione.
@@ -65,13 +65,6 @@ npm run dev          # server di sviluppo con Turbopack
 npm run build        # build di produzione
 npm run db:push      # applica modifiche allo schema Prisma
 ```
-
-## Metodologia di sviluppo
-
-Le funzionalità di questo progetto sono pianificate e implementate con
-[Archetipo](https://github.com/techreloaded-ar/archetipo), un framework metodologico per
-lo sviluppo AI-assisted. Il backlog, i piani tecnici e lo stato di avanzamento vivono
-in `.archetipo/`.
 
 ## Note sul deploy
 
